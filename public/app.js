@@ -291,6 +291,35 @@ function addMessage(role, text, isError = false, imageUrl = "", audioUrl = "") {
     bubble.append(speakButton);
     bubble.append(downloadButton);
   }
+  if (role === "assistant") {
+    const copyButton = document.createElement("button");
+    copyButton.className = "speak-button copy-button";
+    copyButton.type = "button";
+    copyButton.textContent = "📋";
+    copyButton.setAttribute("aria-label", "نسخ الرد");
+    copyButton.title = "نسخ الرد";
+    copyButton.addEventListener("click", async () => {
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      } catch {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.append(textarea);
+        textarea.select();
+        copied = document.execCommand("copy");
+        textarea.remove();
+      }
+      copyButton.textContent = copied ? "✓" : "✗";
+      setTimeout(() => {
+        copyButton.textContent = "📋";
+      }, 1500);
+    });
+    bubble.append(copyButton);
+  }
   row.append(bubble);
   messagesElement.append(row);
   scrollToLatest();
